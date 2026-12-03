@@ -36,7 +36,7 @@ export function rasterise(): Raster {
 		if (!g) continue;
 		const polygons = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
 		for (const polygon of polygons)
-			for (const ring of polygon)
+			for (const ring of polygon.map(unwrap))
 				for (let k = 0; k < ring.length - 1; k++) {
 					const [x1, y1] = ring[k];
 					const [x2, y2] = ring[k + 1];
@@ -60,12 +60,39 @@ export function rasterise(): Raster {
 		for (const [name, xs] of row ?? []) {
 			xs.sort((a, b) => a - b);
 			const intervals: Interval[] = [];
-			for (let k = 0; k + 1 < xs.length; k += 2) intervals.push([xs[k], xs[k + 1]]);
-			out.set(name, intervals);
+			for (let k = 0; k + 1 < xs.length; k += 2) intervals.push(...wrap([xs[k], xs[k + 1]]));
+			out.set(name, union(intervals));
 		}
 		return out;
 	});
 	return cached;
+}
+
+/**
+ * Makes a ring's longitudes continuous: a ring that crosses the antimeridian
+ * without being cut there (Russia's in world-atlas) runs past ±180° instead of
+ * jumping across the globe.
+ */
+function unwrap(ring: [number, number][]): [number, number][] {
+	let shift = 0;
+	return ring.map(([x, y], k) => {
+		const step = k > 0 ? x - ring[k - 1][0] : 0;
+		if (step > 180) shift -= 360;
+		else if (step < -180) shift += 360;
+		return [x + shift, y];
+	});
+}
+
+/** Brings an interval back into [−180, 180], split in two if it crosses ±180°. */
+function wrap([a, b]: Interval): Interval[] {
+	while (a >= 180) [a, b] = [a - 360, b - 360];
+	while (a < -180) [a, b] = [a + 360, b + 360];
+	return b > 180
+		? [
+				[a, 180],
+				[-180, b - 360]
+			]
+		: [[a, b]];
 }
 
 export function lon_intervals([w, , e]: BBox): Interval[] {

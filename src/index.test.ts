@@ -429,12 +429,76 @@ describe('match_national_projections — closest fit wins over containment', () 
 	});
 
 	it('keeps every containing country when none fits closely', () => {
-		// Corsica lies in both the French and the Italian bboxes.
-		const corsica = ids([8.53, 41.33, 9.56, 43.03]);
-		expect(corsica).toContain('france');
-		expect(corsica).toContain('italy');
+		// Strasbourg lies in both the French and the German bboxes, and in the boxes
+		// of Grand Est and Baden-Württemberg.
+		const strasbourg = ids([7.69, 48.52, 7.81, 48.64]);
+		expect(strasbourg).toContain('france');
+		expect(strasbourg).toContain('germany');
 		// A region still gets its country.
 		expect(ids([-5.14, 47.28, -1.02, 48.9])).toContain('france'); // Brittany
+	});
+});
+
+describe('match_national_projections — neighbours inside European bboxes', () => {
+	// Rough extents of the cities: their centre ± 0.06°.
+	const city = (lon: number, lat: number): BBox => [lon - 0.06, lat - 0.06, lon + 0.06, lat + 0.06];
+	const national = (bbox: BBox) =>
+		match_national_projections(bbox)
+			.map((d) => d.id)
+			.filter((id) => id !== 'eu');
+
+	it('each capital or large city gets its own country only', () => {
+		const cases: [string, number, number, string][] = [
+			['Stockholm', 18.07, 59.33, 'sweden'], // was also in Norway's bbox
+			['Helsinki', 24.94, 60.17, 'finland'], // Norway
+			['Turku', 22.27, 60.45, 'finland'], // Norway, Sweden
+			['Tallinn', 24.75, 59.44, 'estonia'], // Norway
+			['Klaipėda', 21.14, 55.71, 'lithuania'], // Sweden
+			['Munich', 11.58, 48.14, 'germany'], // Austria
+			['Stuttgart', 9.18, 48.78, 'germany'], // France
+			['Cologne', 6.96, 50.94, 'germany'], // France, the Netherlands
+			['Linz', 14.29, 48.31, 'austria'], // Germany
+			['Zurich', 8.54, 47.38, 'switzerland'], // France, Germany
+			['Bern', 7.45, 46.95, 'switzerland'], // France, Italy
+			['Milan', 9.19, 45.46, 'italy'], // France
+			['Bolzano', 11.35, 46.5, 'italy'], // Austria
+			['Ljubljana', 14.51, 46.06, 'slovenia'], // Italy, Croatia
+			['Zagreb', 15.98, 45.81, 'croatia'], // Italy, Slovenia
+			['Split', 16.44, 43.51, 'croatia'], // Italy
+			['Dubrovnik', 18.09, 42.65, 'croatia'], // Italy
+			['Brussels', 4.35, 50.85, 'belgium'], // France, the Netherlands
+			['Groningen', 6.57, 53.22, 'netherlands'], // Germany
+			['Dublin', -6.26, 53.35, 'ireland'], // the United Kingdom
+			['Cork', -8.47, 51.9, 'ireland'], // the United Kingdom
+			['Belfast', -5.93, 54.6, 'uk'], // Ireland
+			['London', -0.13, 51.51, 'uk'], // France
+			['Nice', 7.26, 43.7, 'france'], // Italy
+			['Ajaccio', 8.74, 41.93, 'france'], // Italy
+			['Rhodes', 28.22, 36.43, 'greece']
+		];
+		for (const [name, lon, lat, id] of cases) expect(national(city(lon, lat)), name).toEqual([id]);
+		// The whole of Corsica too.
+		expect(national([8.53, 41.33, 9.56, 43.03])).toEqual(['france']);
+	});
+
+	it('a city outside the catalogue gets no national projection', () => {
+		const cases: [string, number, number][] = [
+			['Prague', 14.42, 50.08], // was in the German and Polish bboxes
+			['Sarajevo', 18.41, 43.86], // Italy, Croatia
+			['Belgrade', 20.46, 44.82], // Romania
+			['Istanbul', 28.98, 41.01], // Greece
+			['Tirana', 19.82, 41.33], // Greece
+			['Tunis', 10.18, 36.8] // Italy
+		];
+		for (const [name, lon, lat] of cases) expect(national(city(lon, lat)), name).toEqual([]);
+	});
+
+	it('keeps both countries where a region box covers the neighbour city', () => {
+		// Copenhagen and Malmö face each other across the Øresund; Basel sits where
+		// Grand Est, Baden-Württemberg and its own canton meet.
+		expect(national(city(12.57, 55.68))).toEqual(['denmark', 'sweden']); // Copenhagen
+		expect(national(city(13.0, 55.6))).toEqual(['denmark', 'sweden']); // Malmö
+		expect(national(city(7.59, 47.56))).toEqual(['france', 'switzerland', 'germany']); // Basel
 	});
 });
 

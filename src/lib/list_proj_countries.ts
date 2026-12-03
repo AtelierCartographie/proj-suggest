@@ -73,6 +73,14 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '27700',
 		projection: 'transverse mercator',
 		bbox: [-9, 49.8, 2, 61],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[-9, 49.8, -6.39, 54], // Ireland
+			[1.47, 49.8, 2, 51.43], // France
+			[-9, 52.14, -6, 54], // Ireland
+			[-9, 49.8, -8.2, 54.61], // Ireland
+			[-1.46, 49.8, 1.46, 50.55] // France
+		],
 		proj4:
 			'+proj=tmerc +lat_0=0 +lon_0=-2 +k=0.9996012717 +x_0=400000 +y_0=-100000 +ellps=airy +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [2, -49] }
@@ -82,6 +90,10 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '2157',
 		projection: 'transverse mercator',
 		bbox: [-10.6, 51.4, -5.3, 55.4],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[-6.57, 54.13, -5.4, 55.4] // United Kingdom
+		],
 		proj4:
 			'+proj=tmerc +lat_0=53.5 +lon_0=-8 +k=0.99982 +x_0=600000 +y_0=750000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [8, -53.5] }
@@ -91,6 +103,14 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '2056',
 		projection: 'swiss oblique mercator',
 		bbox: [6, 45.8, 10.5, 47.8],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[9.7, 47.09, 10.5, 47.8], // Austria, Germany
+			[6, 47.19, 6.81, 47.8], // France
+			[9.18, 45.8, 10.5, 46.14], // Italy
+			[6, 47.65, 8.34, 47.8], // France, Germany
+			[6, 45.8, 6.74, 46.1] // France
+		],
 		proj4:
 			'+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs',
 		// Spherical oblique Mercator whose central line runs east-west through the
@@ -114,6 +134,11 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '31370',
 		projection: 'lambert conic conformal',
 		bbox: [2.5, 49.5, 6.4, 51.5],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[2.5, 49.5, 3.15, 50.68], // France
+			[5.9, 50.84, 6.4, 51.5] // Germany, Netherlands
+		],
 		proj4:
 			'+proj=lcc +lat_0=90 +lon_0=4.36748666666667 +lat_1=51.1666672333333 +lat_2=49.8333339 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +units=m +no_defs',
 		d3: {
@@ -127,6 +152,12 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '28992',
 		projection: 'stereographic',
 		bbox: [3.2, 50.75, 7.22, 53.51],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[3.2, 50.75, 5.54, 51.19], // Belgium
+			[6.25, 50.75, 7.22, 51.71], // Germany
+			[6.8, 50.75, 7.22, 52.09] // Germany
+		],
 		proj4:
 			'+proj=sterea +lat_0=52.1561605555556 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +units=m +no_defs',
 		d3: { projection: 'geoStereographic', rotate: [-5.39, -52.16] }
@@ -136,6 +167,16 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '25832',
 		projection: 'transverse mercator',
 		bbox: [5.87, 47.27, 15.04, 55.06],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[13.86, 47.27, 15.04, 50.15], // Czechia, Austria
+			[5.87, 47.27, 7.49, 48.94], // France, Switzerland
+			[5.87, 52.56, 6.63, 55.06], // Netherlands
+			[14.79, 51.71, 15.04, 55.06], // Poland, Denmark
+			[5.87, 47.27, 8.95, 47.51], // Switzerland, France
+			[5.87, 47.27, 6.09, 50.3], // France, Luxembourg, Belgium
+			[11.34, 54.71, 12.57, 55.06] // Denmark
+		],
 		proj4: '+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-9, 0] }
 	},
@@ -147,6 +188,17 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '7794',
 		projection: 'transverse mercator',
 		bbox: [6.62, 35.49, 18.53, 47.1],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[13.94, 42.92, 18.53, 47.1], // Croatia, Bosnia and Herz., Hungary
+			[6.62, 35.49, 11.12, 38.86], // Tunisia, Algeria
+			[6.62, 46.65, 10.37, 47.1], // Switzerland, Austria, France
+			[6.62, 41.29, 9.62, 43.71], // France
+			[12.5, 46.7, 13.93, 47.1], // Austria
+			[6.62, 46.49, 8.47, 47.1], // Switzerland, France
+			[14.8, 42.15, 18.53, 47.1], // Croatia, Bosnia and Herz., Hungary
+			[6.62, 35.49, 7.48, 44.04] // Algeria, France
+		],
 		proj4:
 			'+proj=tmerc +lat_0=0 +lon_0=12 +k=0.9985 +x_0=7000000 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-12, 0] }
@@ -157,6 +209,12 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3763',
 		projection: 'transverse mercator',
 		bbox: [-9.53, 36.97, -6.19, 42.16],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[-6.84, 36.97, -6.19, 40.27], // Spain
+			[-6.73, 36.97, -6.19, 40.74], // Spain
+			[-6.91, 36.97, -6.85, 39.44] // Spain
+		],
 		proj4:
 			'+proj=tmerc +lat_0=39.6682583333333 +lon_0=-8.13310833333333 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [8.13, -39.67] }
@@ -166,6 +224,16 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3416',
 		projection: 'lambert conic conformal',
 		bbox: [9.53, 46.37, 17.17, 49.02],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[9.53, 47.72, 12.11, 49.02], // Germany
+			[9.53, 46.37, 12.63, 46.63], // Italy, Switzerland
+			[9.53, 48.03, 12.73, 49.02], // Germany
+			[15.09, 46.37, 17.17, 46.6], // Slovenia, Hungary, Croatia
+			[9.53, 48.8, 14.46, 49.02], // Germany, Czechia
+			[16.2, 46.37, 17.17, 46.81], // Hungary, Croatia, Slovenia
+			[9.53, 46.37, 10.12, 46.83] // Switzerland, Italy
+		],
 		proj4:
 			'+proj=lcc +lat_0=47.5 +lon_0=13.3333333333333 +lat_1=49 +lat_2=46 +x_0=400000 +y_0=400000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: {
@@ -180,6 +248,17 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '2180',
 		projection: 'transverse mercator',
 		bbox: [14.12, 49, 24.15, 54.84],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[14.12, 49, 17.72, 50.04], // Czechia
+			[19.47, 54.47, 24.15, 54.84], // Russia, Lithuania
+			[14.12, 49, 14.51, 52.6], // Czechia, Germany
+			[23.57, 49, 24.15, 50.23], // Ukraine
+			[14.12, 49, 21.18, 49.18], // Czechia, Slovakia
+			[23.96, 52.31, 24.15, 54.84], // Belarus, Lithuania
+			[14.12, 49, 14.8, 51.34], // Czechia, Germany
+			[14.12, 49, 19.07, 49.4] // Czechia, Slovakia
+		],
 		proj4:
 			'+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-5300000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-19, 0] }
@@ -191,6 +270,12 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '25832',
 		projection: 'transverse mercator',
 		bbox: [8.07, 54.56, 15.16, 57.75],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[11.17, 56.16, 15.16, 57.75], // Sweden
+			[8.07, 54.56, 10.07, 54.78], // Germany
+			[12.57, 56.09, 14.77, 57.75] // Sweden
+		],
 		proj4: '+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-9, 0] }
 	},
@@ -199,6 +284,17 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '25833',
 		projection: 'transverse mercator',
 		bbox: [4.57, 57.96, 31.17, 71.18],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[18.17, 57.96, 31.17, 68.36], // Finland, Sweden, Russia
+			[14.35, 57.96, 18.17, 64.95], // Sweden
+			[12.97, 57.96, 14.34, 62.27], // Sweden
+			[11.86, 57.96, 12.97, 59.76], // Sweden
+			[22.64, 57.96, 31.17, 68.56], // Finland, Russia, Estonia
+			[9.87, 57.96, 11.85, 58.9], // Sweden
+			[25.07, 57.96, 31.17, 68.63], // Finland, Russia, Estonia
+			[12.82, 57.96, 12.97, 61.16] // Sweden
+		],
 		proj4: '+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-15, 0] }
 	},
@@ -207,6 +303,17 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3006',
 		projection: 'transverse mercator',
 		bbox: [10.98, 55.33, 24.16, 69.06],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[19.58, 55.33, 24.16, 63.43], // Finland, Lithuania, Latvia
+			[10.98, 59.73, 11.8, 69.06], // Norway
+			[10.98, 65.14, 14.3, 69.06], // Norway
+			[10.98, 66.37, 15.4, 69.06], // Norway
+			[10.98, 55.33, 12.53, 56.23], // Denmark
+			[21.57, 55.33, 24.16, 65.04], // Finland, Lithuania, Latvia
+			[10.98, 61.08, 11.98, 69.06], // Norway
+			[10.98, 59.26, 11.68, 69.06] // Norway
+		],
 		proj4: '+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-15, 0] }
 	},
@@ -215,6 +322,16 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3067',
 		projection: 'transverse mercator',
 		bbox: [19.25, 59.76, 31.58, 70.09],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[19.25, 60.84, 20.52, 70.09], // Sweden, Norway
+			[30.1, 65.52, 31.58, 70.09], // Russia, Norway
+			[30.17, 59.76, 31.58, 61.7], // Russia
+			[30.55, 63.88, 31.58, 70.09], // Russia, Norway
+			[19.25, 63.87, 22.15, 65.56], // Sweden
+			[28.02, 59.76, 30.16, 60.64], // Russia
+			[29.95, 67.76, 30.09, 70.09] // Russia, Norway
+		],
 		proj4: '+proj=utm +zone=35 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-27, 0] }
 	},
@@ -236,6 +353,11 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3301',
 		projection: 'lambert conic conformal',
 		bbox: [21.77, 57.51, 28.21, 59.69],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[27.87, 57.51, 28.21, 58.76], // Russia
+			[21.77, 57.51, 25.01, 57.85] // Latvia
+		],
 		proj4:
 			'+proj=lcc +lat_0=57.5175539305556 +lon_0=24 +lat_1=59.3333333333333 +lat_2=58 +x_0=500000 +y_0=6375000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: {
@@ -249,6 +371,11 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3059',
 		projection: 'transverse mercator',
 		bbox: [20.97, 55.67, 28.24, 58.09],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[20.97, 55.67, 25.8, 56.03], // Lithuania
+			[27.72, 57.4, 28.24, 58.09] // Russia
+		],
 		proj4:
 			'+proj=tmerc +lat_0=0 +lon_0=24 +k=0.9996 +x_0=500000 +y_0=-6000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-24, 0] }
@@ -258,6 +385,13 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3346',
 		projection: 'transverse mercator',
 		bbox: [20.95, 53.89, 26.84, 56.45],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[20.95, 53.89, 22.56, 55.02], // Russia, Poland
+			[25.04, 53.89, 26.84, 54.12], // Belarus
+			[26.07, 55.97, 26.84, 56.45], // Latvia
+			[20.95, 53.89, 23.3, 54.23] // Poland
+		],
 		proj4:
 			'+proj=tmerc +lat_0=0 +lon_0=24 +k=0.9998 +x_0=500000 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-24, 0] }
@@ -276,6 +410,13 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3794',
 		projection: 'transverse mercator',
 		bbox: [13.37, 45.42, 16.6, 46.88],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[15.82, 45.42, 16.6, 46.23], // Croatia
+			[13.37, 46.55, 14.65, 46.88], // Austria
+			[13.37, 46.73, 15.76, 46.88], // Austria
+			[15.43, 45.42, 15.81, 45.77] // Croatia
+		],
 		proj4:
 			'+proj=tmerc +lat_0=0 +lon_0=15 +k=0.9999 +x_0=500000 +y_0=-5000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-15, 0] }
@@ -285,6 +426,17 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3765',
 		projection: 'transverse mercator',
 		bbox: [13.5, 42.41, 19.45, 46.56],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[17.48, 43.2, 19.45, 44.83], // Bosnia and Herz., Serbia, Montenegro
+			[13.5, 45.79, 15.31, 46.56], // Slovenia, Austria, Italy
+			[17.32, 46.01, 19.45, 46.56], // Hungary
+			[16.2, 44.24, 18.5, 44.97], // Bosnia and Herz.
+			[18.55, 42.41, 19.45, 44.83], // Bosnia and Herz., Montenegro, Serbia
+			[13.5, 42.41, 14.4, 44.6], // Italy
+			[19.06, 45.46, 19.45, 46.56], // Serbia, Hungary
+			[16.57, 44, 17.47, 44.97] // Bosnia and Herz.
+		],
 		proj4:
 			'+proj=tmerc +lat_0=0 +lon_0=16.5 +k=0.9999 +x_0=500000 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-16.5, 0] }
@@ -294,6 +446,17 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '2100',
 		projection: 'transverse mercator',
 		bbox: [19.37, 34.8, 29.65, 41.75],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[27.03, 38, 29.65, 41.75], // Turkey
+			[28.16, 36.5, 29.65, 41.75], // Turkey
+			[19.37, 40.37, 20.75, 41.75], // Albania, Macedonia
+			[19.37, 41.4, 23.6, 41.75], // Macedonia, Albania, Bulgaria
+			[26.67, 40.1, 27.02, 41.75], // Turkey
+			[19.37, 40.96, 21.76, 41.75], // Macedonia, Albania
+			[19.37, 39.85, 19.98, 41.75], // Albania
+			[28.27, 34.8, 29.65, 41.75] // Turkey
+		],
 		proj4:
 			'+proj=tmerc +lat_0=0 +lon_0=24 +k=0.9996 +x_0=500000 +y_0=0 +ellps=GRS80 +towgs84=-199.87,74.79,246.62,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-24, 0] }
@@ -304,6 +467,17 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '3844',
 		projection: 'stereographic',
 		bbox: [20.26, 43.62, 29.7, 48.27],
+		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
+		exclude: [
+			[28.27, 45.49, 29.7, 48.27], // Moldova, Ukraine
+			[20.26, 46.68, 21.42, 48.27], // Hungary
+			[20.26, 43.62, 21.33, 45.17], // Serbia
+			[20.26, 43.62, 22.86, 44.07], // Serbia, Bulgaria
+			[23.46, 48, 26.07, 48.27], // Ukraine
+			[27.42, 47.61, 28.26, 48.27], // Moldova
+			[20.26, 47.63, 22.16, 48.27], // Hungary
+			[26.41, 43.62, 27.25, 44.01] // Bulgaria
+		],
 		proj4:
 			'+proj=sterea +lat_0=46 +lon_0=25 +k=0.99975 +x_0=500000 +y_0=500000 +ellps=krass +units=m +no_defs',
 		d3: { projection: 'geoStereographic', rotate: [-25, -46] }

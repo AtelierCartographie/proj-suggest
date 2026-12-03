@@ -362,7 +362,7 @@ A national projection is considered a match if:
 Match = ( share ≥ 0.75 AND ratio < 2 ) OR within
 ```
 
-**Closest fit wins.** When at least one country fits the reference bbox closely (criteria 1 and 2), countries matched only through `within` are dropped: a bbox of Luxembourg returns `luxembourg`, not `france`; a bbox of Estonia returns `estonia`, not `russia`. When no country fits closely (a region, an island shared by two bboxes such as Corsica), every containing country is kept. Supranational entries (`eu`, flagged `supranational: true`) are always kept.
+**Closest fit wins.** When at least one country fits the reference bbox closely (criteria 1 and 2), countries matched only through `within` are dropped: a bbox of Luxembourg returns `luxembourg`, not `france`; a bbox of Estonia returns `estonia`, not `russia`. When no country fits closely (a region, a town on a border such as Strasbourg), every containing country is kept. Supranational entries (`eu`, flagged `supranational: true`) are always kept.
 
 ### Neighbours inside a country bbox
 
@@ -370,22 +370,36 @@ A country bbox also holds land of its neighbours. Spain's rises to 43.8° N for 
 
 Where this matters, an entry lists in `exclude` a few boxes inside its bbox that hold a neighbour's land and none of its own first-level regions. A reference bbox lying **wholly** in these boxes is not `within` the country. A reference bbox that reaches beyond them is still `within`: the whole country, a region, several regions, a stretch of sea. `share` and `ratio` are unchanged.
 
-| Reference bbox         | Before (0.2.0)        | Now                   |
-| ---------------------- | --------------------- | --------------------- |
-| Toulouse               | eu, france, spain     | eu, france            |
-| Bayonne, Pau           | eu, france, spain     | eu, france            |
-| Santander, Bilbao      | eu, france, spain     | eu, spain             |
-| Barcelona              | eu, france, spain     | eu, spain             |
-| Lisbon, Porto          | eu, portugal, spain   | eu, portugal          |
-| Milan                  | eu, france, italy     | eu, italy             |
-| Brighton               | eu, france, uk        | eu, uk                |
-| Tangier                | eu, spain             | eu                    |
+| Reference bbox    | Before (0.2.0)                   | Now             |
+| ----------------- | -------------------------------- | --------------- |
+| Toulouse          | eu, france, spain                | eu, france      |
+| Bayonne, Pau      | eu, france, spain                | eu, france      |
+| Santander, Bilbao | eu, france, spain                | eu, spain       |
+| Barcelona         | eu, france, spain                | eu, spain       |
+| Lisbon, Porto     | eu, portugal, spain              | eu, portugal    |
+| Milan             | eu, france, italy                | eu, italy       |
+| Brighton          | eu, france, uk                   | eu, uk          |
+| Tangier           | eu, spain                        | eu              |
+| Nice, Corsica     | eu, france, italy                | eu, france      |
+| Zurich            | eu, france, switzerland, germany | eu, switzerland |
+| Munich            | eu, germany, austria             | eu, germany     |
+| Dublin            | eu, uk, ireland                  | eu, ireland     |
+| Belfast           | eu, uk, ireland                  | eu, uk          |
+| Stockholm         | eu, norway, sweden               | eu, sweden      |
+| Helsinki          | eu, norway, finland              | eu, finland     |
+| Ljubljana         | eu, italy, slovenia, croatia     | eu, slovenia    |
+| Dubrovnik         | eu, italy, croatia               | eu, croatia     |
+| Prague            | eu, germany, poland              | eu              |
 
-Two entries have `exclude` boxes for now: `spain`, whose boxes cover southern France east of Irun, Portugal and northern Morocco, and `france`, whose boxes cover northern Spain, north-western Italy, Switzerland, south-western Germany, Wallonia and southern England. The France bbox was also tightened to the mainland and Corsica (it ran to 10.4° E). The boxes stay clear of the regions' boxes (French régions, Spanish comunidades autónomas, as in the Khartis basemaps). So a dataset of any region, or of anything inside one, still lies within its country.
+Twenty-three European entries have `exclude` boxes: `france`, `spain`, `germany`, `italy`, `switzerland`, `uk`, `ireland`, `belgium`, `netherlands`, `portugal`, `austria`, `poland`, `denmark`, `norway`, `sweden`, `finland`, `estonia`, `latvia`, `lithuania`, `slovenia`, `croatia`, `greece` and `romania` (at most 9 boxes each). The France bbox was also tightened to the mainland and Corsica (it ran to 10.4° E).
 
-Some ambiguity is left where a region's own bbox covers the neighbour's town. Perpignan and Andorra lie in both Catalonia's box and Occitania's, and Hendaye in the Basque Country's. Geneva lies in the Auvergne-Rhône-Alpes box, Basel in Grand Est's, Turin's western half in Provence-Alpes-Côte d'Azur's, and the western edge of Brussels in Hauts-de-France's. These keep both countries, as in 0.2.0.
+The boxes stay clear of the boxes of the country's first-level regions, as served by the Khartis basemaps: French régions, Spanish comunidades autónomas, German Länder, Italian regioni, Swiss cantons, UK regions and nations, and Eurostat NUTS 2024 regions elsewhere (NUTS 1 to 3, whichever splits the country into a few regions). So a dataset of any region, or of anything inside one, still lies within its country. They also hold no land of the country itself in Natural Earth 50m, which catches small islands that the generalised region geometries drop (Læsø, the tip of Rhodes). An islet missing from both (Anholt) may still lie in a box.
 
-`pnpm overlaps` prints, for every pair of catalogue entries, how much of one's land lies inside the other's boxes. It also lists the pairs that `exclude` corrects. Many overlaps remain outside France and Spain, for example `norway` over Finland and Sweden, `austria` over Bavaria (Munich), `italy` over Slovenia, Croatia and Switzerland, `canada` over the northern United States, `uk` over Ireland. The same method applies to them.
+Some ambiguity is left where a region's own bbox covers the neighbour's town. Perpignan and Andorra lie in both Catalonia's box and Occitania's, and Hendaye in the Basque Country's. Geneva lies in the Auvergne-Rhône-Alpes box, Basel in Grand Est's and Baden-Württemberg's, Turin's western half in Provence-Alpes-Côte d'Azur's. Strasbourg, Freiburg, Saarbrücken, Salzburg, Trieste, Lugano, Derry, Badajoz, Copenhagen and Malmö (across the Øresund), Antwerp and Maastricht are in the same case. These keep both countries, as in 0.2.0.
+
+A few regions spill over their entry's bbox by a few hundredths of a degree (the canton of Geneva west of 6° E, Schaffhausen north of 47.8° N, Dutch Limburg, the islands west of Saaremaa): a dataset of one of them was never `within` its country, `exclude` aside.
+
+`pnpm overlaps` prints, for every pair of catalogue entries, how much of one's land lies inside the other's boxes. It also lists the pairs that `exclude` corrects. `PROPOSE_EXCLUDE=1 pnpm overlaps` proposes `exclude` boxes from the region boxes in `src/fixtures/region_boxes.ts` (France's and Spain's were set by hand, around islets and the Pyrenees). Overlaps remain outside Europe, for example `canada` over the northern United States, and in Eastern Europe, where `russia`'s bbox covers Belarus, Ukraine and Moldova (Chișinău gets `russia`). The same method applies to them.
 
 ### Available countries
 
