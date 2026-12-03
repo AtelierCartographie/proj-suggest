@@ -10,7 +10,9 @@
   - 21 other European entries exclude their neighbours too: `germany`, `italy`, `switzerland`, `uk`, `ireland`, `belgium`, `netherlands`, `portugal`, `austria`, `poland`, `denmark`, `norway`, `sweden`, `finland`, `estonia`, `latvia`, `lithuania`, `slovenia`, `croatia`, `greece`, `romania` (2 to 8 boxes each). Each city now gets its own country only: Stockholm `sweden` (not `norway`), Helsinki `finland`, Tallinn `estonia`, Munich `germany` (not `austria`), Zurich and Bern `switzerland`, Ljubljana `slovenia`, Zagreb, Split and Dubrovnik `croatia` (not `italy`), Dublin and Cork `ireland`, Belfast and London `uk`, Brussels `belgium`, Nice and Corsica `france`. Cities outside the catalogue no longer get a neighbour's projection: Prague, Sarajevo, Belgrade, Istanbul, Tirana, Tunis.
 - **`france` bbox** tightened to the mainland and Corsica: `[-5.16, 41.32, 9.58, 51.11]` (was `[-6, 41.2, 10.4, 51.6]`, 0.8° east of Corsica). A metropolitan bbox now gets a higher `share` (0.98 instead of 0.87 for `[-5, 41, 10, 51]`). Belgium is no longer nested in the France bbox.
 
-Towns whose neighbour's region bbox also covers them keep both countries, as before: Perpignan, Andorra, Hendaye, Geneva, Basel, Turin, Strasbourg, Salzburg, Trieste, Derry, Badajoz, Copenhagen and Malmö.
+- **Bboxes widened to hold every first-level region**, by 0.01° to 0.11°: `germany` (North Rhine-Westphalia, 5.86° E), `switzerland` (cantons of Geneva and Schaffhausen: `[5.95, 45.8, 10.5, 47.81]`), `belgium`, `netherlands` (Limburg, 50.71° N), `denmark` (Bornholm, 15.17° E), `norway` (71.19° N), `estonia` (islands west of Saaremaa, 21.66° E). A dataset of one of these regions was not `within` its country before.
+
+Towns whose neighbour's region bbox also covers them keep both countries, as before: Perpignan, Andorra, Hendaye, Geneva, Basel, Turin, Strasbourg, Salzburg, Trieste, Derry, Badajoz, Copenhagen and Malmö, Aachen (now also `netherlands`, as the Dutch Limburg box reaches it).
 
 ### Added
 

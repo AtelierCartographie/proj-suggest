@@ -102,14 +102,14 @@ export const proj_countries: ProjCountry[] = [
 		id: 'switzerland',
 		epsg: '2056',
 		projection: 'swiss oblique mercator',
-		bbox: [6, 45.8, 10.5, 47.8],
+		bbox: [5.95, 45.8, 10.5, 47.81],
 		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
 		exclude: [
-			[9.7, 47.09, 10.5, 47.8], // Austria, Germany
-			[6, 47.19, 6.81, 47.8], // France
+			[9.7, 47.09, 10.5, 47.81], // Austria, Germany
+			[5.95, 47.19, 6.81, 47.81], // France
 			[9.18, 45.8, 10.5, 46.14], // Italy
-			[6, 47.65, 8.34, 47.8], // France, Germany
-			[6, 45.8, 6.74, 46.1] // France
+			[5.95, 47.65, 8.34, 47.81], // France, Germany
+			[5.95, 45.8, 6.74, 46.1] // France
 		],
 		proj4:
 			'+proj=somerc +lat_0=46.9524055555556 +lon_0=7.43958333333333 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +towgs84=674.374,15.056,405.346,0,0,0,0 +units=m +no_defs',
@@ -133,11 +133,11 @@ export const proj_countries: ProjCountry[] = [
 		id: 'belgium',
 		epsg: '31370',
 		projection: 'lambert conic conformal',
-		bbox: [2.5, 49.5, 6.4, 51.5],
+		bbox: [2.5, 49.49, 6.41, 51.51],
 		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
 		exclude: [
-			[2.5, 49.5, 3.15, 50.68], // France
-			[5.9, 50.84, 6.4, 51.5] // Germany, Netherlands
+			[2.5, 49.49, 3.15, 50.68], // France
+			[5.9, 50.84, 6.41, 51.51] // Germany, Netherlands
 		],
 		proj4:
 			'+proj=lcc +lat_0=90 +lon_0=4.36748666666667 +lat_1=51.1666672333333 +lat_2=49.8333339 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +units=m +no_defs',
@@ -151,12 +151,12 @@ export const proj_countries: ProjCountry[] = [
 		id: 'netherlands',
 		epsg: '28992',
 		projection: 'stereographic',
-		bbox: [3.2, 50.75, 7.22, 53.51],
+		bbox: [3.2, 50.71, 7.22, 53.52],
 		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
 		exclude: [
-			[3.2, 50.75, 5.54, 51.19], // Belgium
-			[6.25, 50.75, 7.22, 51.71], // Germany
-			[6.8, 50.75, 7.22, 52.09] // Germany
+			[3.2, 50.71, 5.54, 51.19], // Belgium
+			[6.25, 50.71, 7.22, 51.71], // Germany
+			[6.8, 50.71, 7.22, 52.09] // Germany
 		],
 		proj4:
 			'+proj=sterea +lat_0=52.1561605555556 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +units=m +no_defs',
@@ -166,16 +166,16 @@ export const proj_countries: ProjCountry[] = [
 		id: 'germany',
 		epsg: '25832',
 		projection: 'transverse mercator',
-		bbox: [5.87, 47.27, 15.04, 55.06],
+		bbox: [5.86, 47.27, 15.04, 55.06],
 		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
 		exclude: [
 			[13.86, 47.27, 15.04, 50.15], // Czechia, Austria
-			[5.87, 47.27, 7.49, 48.94], // France, Switzerland
-			[5.87, 52.56, 6.63, 55.06], // Netherlands
+			[5.86, 47.27, 7.49, 48.94], // France, Switzerland
+			[5.86, 52.56, 6.63, 55.06], // Netherlands
 			[14.79, 51.71, 15.04, 55.06], // Poland, Denmark
-			[5.87, 47.27, 8.95, 47.51], // Switzerland, France
-			[5.87, 47.27, 6.09, 50.3], // France, Luxembourg, Belgium
-			[11.34, 54.71, 12.57, 55.06] // Denmark
+			[5.86, 47.27, 8.95, 47.51], // Switzerland, France
+			[5.86, 47.27, 6.09, 50.3], // France, Luxembourg, Belgium
+			[11.34, 54.71, 12.56, 55.06] // Denmark
 		],
 		proj4: '+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoTransverseMercator', rotate: [-9, 0] }
@@ -269,10 +269,10 @@ export const proj_countries: ProjCountry[] = [
 		id: 'denmark',
 		epsg: '25832',
 		projection: 'transverse mercator',
-		bbox: [8.07, 54.56, 15.16, 57.75],
+		bbox: [8.07, 54.56, 15.17, 57.75],
 		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
 		exclude: [
-			[11.17, 56.16, 15.16, 57.75], // Sweden
+			[11.17, 56.16, 15.17, 57.75], // Sweden
 			[8.07, 54.56, 10.07, 54.78], // Germany
 			[12.57, 56.09, 14.77, 57.75] // Sweden
 		],
@@ -283,7 +283,7 @@ export const proj_countries: ProjCountry[] = [
 		id: 'norway',
 		epsg: '25833',
 		projection: 'transverse mercator',
-		bbox: [4.57, 57.96, 31.17, 71.18],
+		bbox: [4.57, 57.96, 31.17, 71.19],
 		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
 		exclude: [
 			[18.17, 57.96, 31.17, 68.36], // Finland, Sweden, Russia
@@ -352,11 +352,11 @@ export const proj_countries: ProjCountry[] = [
 		id: 'estonia',
 		epsg: '3301',
 		projection: 'lambert conic conformal',
-		bbox: [21.77, 57.51, 28.21, 59.69],
+		bbox: [21.66, 57.51, 28.21, 59.69],
 		// Neighbours' land inside the bbox, clear of the regions' boxes (src/audit/exclude.ts).
 		exclude: [
-			[27.87, 57.51, 28.21, 58.76], // Russia
-			[21.77, 57.51, 25.01, 57.85] // Latvia
+			[27.86, 57.51, 28.21, 58.76], // Russia
+			[21.66, 57.51, 25.01, 57.85] // Latvia
 		],
 		proj4:
 			'+proj=lcc +lat_0=57.5175539305556 +lon_0=24 +lat_1=59.3333333333333 +lat_2=58 +x_0=500000 +y_0=6375000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',

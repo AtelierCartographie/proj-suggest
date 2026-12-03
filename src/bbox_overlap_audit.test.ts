@@ -133,19 +133,19 @@ describe('catalogue bbox overlap audit', () => {
 
 	it('excluded boxes stay clear of every first-level region of their country', () => {
 		for (const [id, regions] of Object.entries(region_boxes)) {
-			const exclude = proj_countries.find((d) => d.id === id)!.exclude!;
+			const d = proj_countries.find((d) => d.id === id)!;
+			const exclude = d.exclude!;
 			for (const [name, box] of Object.entries(regions))
 				for (const x of exclude)
 					expect(get_intersection_area(box, x), `${id}: ${name} / ${x}`).toBe(0);
-			// A dataset of any region is still within the country. A few regions spill
-			// over their entry's bbox by a few hundredths of a degree (Geneva, Schaffhausen,
-			// Dutch Limburg, Vilsandi…): they were never within it, `exclude` aside.
-			for (const [name, box] of Object.entries(regions))
-				if (check_within(box, proj_countries.find((d) => d.id === id)!.bbox))
-					expect(
-						match_national_projections(box).map((d) => d.id),
-						`${id}: ${name}`
-					).toContain(id);
+			// A dataset of any region is still within the country.
+			for (const [name, box] of Object.entries(regions)) {
+				expect(check_within(box, d.bbox), `${id}: ${name} in the bbox`).toBe(true);
+				expect(
+					match_national_projections(box).map((d) => d.id),
+					`${id}: ${name}`
+				).toContain(id);
+			}
 		}
 	});
 
