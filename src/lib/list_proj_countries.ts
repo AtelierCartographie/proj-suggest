@@ -12,6 +12,15 @@ export interface ProjCountry {
 	projection: string;
 	bbox: BBox;
 	/**
+	 * Boxes inside `bbox` that hold a neighbour's land and none of this
+	 * country's first-level regions, set where `bbox` spreads over a neighbour
+	 * (`spain`: its bbox rises to 43.8° N for the Cantabrian coast, above
+	 * Toulouse). A reference bbox lying wholly in these boxes is not `within`
+	 * the country; one that reaches beyond them (the whole country, a region,
+	 * a stretch of sea) still is.
+	 */
+	exclude?: BBox[];
+	/**
 	 * Complete, standalone proj4 string — works as-is with proj4js.
 	 * `lon_0` and `lat_0` are set to the correct geographic values.
 	 */
@@ -41,7 +50,20 @@ export const proj_countries: ProjCountry[] = [
 		id: 'france',
 		epsg: '2154',
 		projection: 'lambert93',
-		bbox: [-6, 41.2, 10.4, 51.6],
+		// Mainland and Corsica (Khartis basemaps, IGN ADMIN EXPRESS 2025).
+		bbox: [-5.16, 41.32, 9.58, 51.11],
+		// Neighbours' land inside the bbox, clear of the boxes of the 13 regions.
+		exclude: [
+			[-5.16, 41.32, 3.4, 42.31], // Catalonia, Aragon (south of Occitania)
+			[-5.16, 41.32, -0.35, 42.76], // Navarre, La Rioja (south of Nouvelle-Aquitaine)
+			[-5.16, 41.32, -1.81, 43.8], // Cantabrian coast: Bilbao, Santander, San Sebastián
+			[7.74, 43.7, 9.58, 47.4], // Liguria, Piedmont, Lombardy, Ticino
+			[7.21, 45.15, 9.58, 47.4], // Aosta Valley, Valais, Bern, Zürich
+			[8.26, 47.4, 9.58, 51.11], // Baden-Württemberg, Palatinate, Hesse
+			[4.28, 50.19, 9.58, 51.11], // Brussels, Wallonia, Rhineland
+			[-5.16, 50.15, 1.36, 51.11], // southern England
+			[-5.16, 49.1, -1.97, 51.11] // Channel Islands, Cornwall
+		],
 		proj4:
 			'+proj=lcc +lat_0=46.5 +lon_0=3 +lat_1=49 +lat_2=44 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: { projection: 'geoConicConformal', rotate: [-3, 0], parallels: [44, 49] }
@@ -346,6 +368,14 @@ export const proj_countries: ProjCountry[] = [
 		epsg: '',
 		projection: 'lambert conic conformal',
 		bbox: [-9.31, 35.26, 4.33, 43.8],
+		// Neighbours' land inside the bbox, clear of the autonomous communities' boxes.
+		exclude: [
+			[-1.71, 43.34, 4.33, 43.8], // southern France east of Irun: Bayonne, Toulouse
+			[-0.7, 42.95, 4.33, 43.34], // French Pyrenees east of Navarre: Pau, Tarbes, Foix
+			[-9.31, 35.26, -7.55, 41.78], // Portugal west of Extremadura and Andalusia
+			[-7.55, 40.51, -7.1, 41.78], // Portugal north of Extremadura
+			[-9.31, 35.34, 4.33, 35.85] // northern Morocco and Algeria, between Melilla and Ceuta
+		],
 		proj4:
 			'+proj=lcc +lat_0=40 +lon_0=-3 +lat_1=42.8333333333333 +lat_2=37.1166666666667 +x_0=600000 +y_0=600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs',
 		d3: {

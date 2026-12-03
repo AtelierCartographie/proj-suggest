@@ -5,7 +5,7 @@ import {
 	match_national_projections,
 	validate_bbox
 } from './lib/index.js';
-import { get_intersection_area, check_within } from './lib/utils.js';
+import { get_intersection_area, check_within, check_covered } from './lib/utils.js';
 import type { BBox } from './lib/index.js';
 import { proj_countries } from './lib/list_proj_countries.js';
 
@@ -457,6 +457,103 @@ describe('match_national_projections — Russia', () => {
 		] as BBox[]) {
 			expect(ids(bbox)).not.toContain('russia');
 		}
+	});
+});
+
+describe('match_national_projections — neighbours inside a country bbox', () => {
+	const ids = (bbox: BBox) => match_national_projections(bbox).map((d) => d.id);
+	// Approximate extents of municipalities (and of the Toulouse road network).
+	const toulouse: BBox = [1.222, 43.5167, 1.6318, 43.7664];
+	const bayonne: BBox = [-1.52, 43.45, -1.42, 43.52];
+	const pau: BBox = [-0.4, 43.27, -0.29, 43.36];
+	const santander: BBox = [-3.89, 43.42, -3.76, 43.49];
+	const bilbao: BBox = [-3.0, 43.21, -2.88, 43.29];
+	const barcelona: BBox = [2.05, 41.32, 2.23, 41.47];
+
+	it('a map of Toulouse gets France (Lambert-93), not Spain', () => {
+		// Spain's bbox rises to 43.8° N for the Cantabrian coast.
+		expect(check_within(toulouse, proj_countries.find((d) => d.id === 'spain')!.bbox)).toBe(true);
+		expect(ids(toulouse)).toEqual(['eu', 'france']);
+		expect(match_national_projections(toulouse).find((d) => d.id === 'france')!.within).toBe(true);
+	});
+
+	it('French towns near the Pyrenees do not get Spain', () => {
+		for (const bbox of [bayonne, pau]) expect(ids(bbox)).toEqual(['eu', 'france']);
+	});
+
+	it('Spanish cities get Spain, not France', () => {
+		for (const bbox of [santander, bilbao, barcelona]) expect(ids(bbox)).toEqual(['eu', 'spain']);
+	});
+
+	it('Lisbon and Porto get Portugal, not Spain', () => {
+		expect(ids([-9.23, 38.69, -9.09, 38.8])).toEqual(['eu', 'portugal']);
+		expect(ids([-8.69, 41.14, -8.55, 41.19])).toEqual(['eu', 'portugal']);
+	});
+
+	it('Milan, Bern, Cologne and Brighton no longer get France', () => {
+		expect(ids([9.04, 45.39, 9.28, 45.54])).not.toContain('france'); // Milan
+		expect(ids([7.29, 46.92, 7.5, 46.99])).not.toContain('france'); // Bern
+		expect(ids([6.77, 50.83, 7.16, 51.08])).not.toContain('france'); // Cologne
+		expect(ids([-0.25, 50.8, -0.02, 50.89])).toEqual(['eu', 'uk']); // Brighton
+	});
+
+	it('Tangier no longer gets Spain', () => {
+		expect(ids([-5.93, 35.7, -5.75, 35.8])).not.toContain('spain');
+	});
+
+	it('keeps both countries where a region box covers the neighbour town', () => {
+		// Catalonia rises to 42.86° N, over Perpignan; Occitania and Catalonia both hold Andorra.
+		for (const bbox of [
+			[2.84, 42.66, 2.96, 42.75], // Perpignan
+			[1.41, 42.43, 1.79, 42.66] // Andorra
+		] as BBox[]) {
+			expect(ids(bbox)).toContain('france');
+			expect(ids(bbox)).toContain('spain');
+		}
+		// Auvergne-Rhône-Alpes reaches 46.8° N, Grand Est 8.23° E.
+		expect(ids([6.11, 46.18, 6.18, 46.25])).toEqual(['eu', 'france', 'switzerland']); // Geneva
+		expect(ids([7.55, 47.52, 7.63, 47.59])).toContain('france'); // Basel
+		expect(ids([7.55, 47.52, 7.63, 47.59])).toContain('switzerland');
+	});
+
+	it('the whole country, several regions or a stretch of sea stay within', () => {
+		const within = (bbox: BBox, id: string) =>
+			match_national_projections(bbox).find((d) => d.id === id)?.within;
+		expect(within([-5.14, 41.33, 9.56, 51.09], 'france')).toBe(true); // with Corsica
+		expect(within([-5.14, 42.33, 8.23, 51.09], 'france')).toBe(true); // without Corsica
+		expect(within([-5.14, 45.5, 0.9, 48.9], 'france')).toBe(true); // western France, Bay of Biscay
+		expect(within([-0.33, 42.33, 7.72, 45.13], 'france')).toBe(true); // Occitania + Provence
+		expect(within([-9.3015, 35.2655, 4.3278, 43.7924], 'spain')).toBe(true);
+		expect(within([-9.3, 41.8, 3.3, 43.79], 'spain')).toBe(true); // northern Spain
+	});
+});
+
+describe('check_covered', () => {
+	it('is check_within for a single box', () => {
+		expect(check_covered([1, 1, 2, 2], [[0, 0, 10, 10]])).toBe(true);
+		expect(check_covered([1, 1, 12, 2], [[0, 0, 10, 10]])).toBe(false);
+	});
+
+	it('accepts a box covered by several boxes only together', () => {
+		const l: BBox[] = [
+			[0, 0, 10, 5],
+			[0, 5, 5, 10]
+		];
+		expect(check_covered([1, 1, 4, 9], l)).toBe(true);
+		expect(check_covered([1, 1, 9, 4], l)).toBe(true);
+		// The top right corner [5, 5, 10, 10] is not covered.
+		expect(check_covered([1, 1, 9, 9], l)).toBe(false);
+		expect(check_covered([6, 6, 7, 7], l)).toBe(false);
+	});
+
+	it('handles the antimeridian', () => {
+		const pacific: BBox[] = [
+			[170, 0, 180, 10],
+			[-180, 0, -170, 10]
+		];
+		expect(check_covered([175, 1, -175, 9], pacific)).toBe(true);
+		expect(check_covered([175, 1, -165, 9], pacific)).toBe(false);
+		expect(check_covered([175, 1, -175, 9], [[170, 0, -170, 10]])).toBe(true);
 	});
 });
 

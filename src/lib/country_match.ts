@@ -7,7 +7,8 @@
  *
  *   - `share`  — fraction of the country bbox covered by the intersection (0–1)
  *   - `ratio`  — area of the reference bbox relative to the country bbox
- *   - `within` — whether the reference bbox is fully contained in the country bbox
+ *   - `within` — whether the reference bbox is fully contained in the country bbox,
+ *     and not wholly in the neighbours' land the country excludes (`exclude`)
  *
  * A country is considered a match when the reference bbox is sufficiently
  * representative of it: ( share ≥ 0.75 AND ratio < 2 ) OR within.
@@ -22,7 +23,13 @@
  * @copyright 2026 Thomas Ansart / Atelier Cartographie
  * @license ISC
  */
-import { get_intersection_area, get_bbox_ratio_area, check_within, type BBox } from './utils.js';
+import {
+	get_intersection_area,
+	get_bbox_ratio_area,
+	check_within,
+	check_covered,
+	type BBox
+} from './utils.js';
 import { proj_countries, type ProjCountry } from './list_proj_countries.js';
 
 const intersection_threshold = 0.75;
@@ -56,7 +63,7 @@ export function get_intersecting_countries(ref_bbox: BBox): MatchedCountry[] {
 			...d,
 			share: get_intersection_area(ref_bbox, d.bbox),
 			ratio: get_bbox_ratio_area(ref_bbox, d.bbox),
-			within: check_within(ref_bbox, d.bbox)
+			within: check_within(ref_bbox, d.bbox) && !(d.exclude && check_covered(ref_bbox, d.exclude))
 		}))
 		.filter((d) => d.share > 0);
 }

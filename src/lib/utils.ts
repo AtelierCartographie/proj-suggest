@@ -138,6 +138,38 @@ export function check_within(bbox_1: BBox, bbox_2: BBox): boolean {
 	);
 }
 
+/**
+ * Checks if `bbox` is covered by the union of `boxes` (no part of `bbox` lies
+ * outside every box). With a single box, same as {@link check_within}.
+ * Handles bounding boxes that cross the 180th meridian.
+ *
+ * `bbox` is cut along the edges of the boxes into cells; a cell lies either
+ * wholly inside a box or wholly outside it, so testing its centre is enough.
+ */
+export function check_covered(bbox: BBox, boxes: BBox[]): boolean {
+	// Antimeridian-crossing boxes become two plain boxes.
+	const parts = boxes.flatMap((b) => lon_intervals(b).map(([w, e]): BBox => [w, b[1], e, b[3]]));
+	const ys = cuts(bbox[1], bbox[3], parts.flatMap(lat_edges));
+	return lon_intervals(bbox).every(([w, e]) => {
+		const xs = cuts(w, e, parts.flatMap(lon_edges));
+		for (let i = 1; i < xs.length; i++)
+			for (let j = 1; j < ys.length; j++) {
+				const x = (xs[i - 1] + xs[i]) / 2;
+				const y = (ys[j - 1] + ys[j]) / 2;
+				if (!parts.some(([w, s, e, n]) => w <= x && x <= e && s <= y && y <= n)) return false;
+			}
+		return true;
+	});
+}
+
+const lon_edges = ([w, , e]: BBox) => [w, e];
+const lat_edges = ([, s, , n]: BBox) => [s, n];
+
+/** `[lo, …edges strictly between lo and hi, sorted…, hi]`. */
+function cuts(lo: number, hi: number, edges: number[]): number[] {
+	return [lo, ...edges.filter((v) => v > lo && v < hi).sort((a, b) => a - b), hi];
+}
+
 /** Earth surface area in steradians. */
 const earth = 4 * Math.PI;
 
