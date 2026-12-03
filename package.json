@@ -43,6 +43,7 @@
 		"prepublishOnly": "npm run build",
 		"check": "tsc --noEmit",
 		"test": "vitest",
+		"overlaps": "PRINT_AUDIT=1 vitest run src/bbox_overlap_audit.test.ts --reporter=verbose",
 		"lint": "prettier --check .",
 		"format": "prettier --write ."
 	},

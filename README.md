@@ -46,10 +46,11 @@ console.log(national);
 //   { id: 'eu', epsg: '3035', projection: 'lambert azimuthal equal area', ..., share: 0.07, ratio: 0.07, within: true },
 //   {
 //     id: 'france', epsg: '2154', projection: 'lambert93',
-//     bbox: [-6, 41.2, 10.4, 51.6],
+//     bbox: [-5.16, 41.32, 9.58, 51.11],
+//     exclude: [[-5.16, 41.32, 3.4, 42.31], ...], // neighbours' land inside the bbox
 //     proj4: '+proj=lcc +lat_0=46.5 +lon_0=3 +lat_1=49 +lat_2=44 ...',
 //     d3: { projection: 'geoConicConformal', rotate: [-3, 0], parallels: [44, 49] },
-//     share: 0.87, ratio: 0.89, within: false
+//     share: 0.98, ratio: 1.04, within: false
 //   }
 // ]
 
@@ -179,12 +180,13 @@ interface MatchedCountry {
 	epsg: string; // EPSG code ('2154'), 'AUTHORITY:code' ('ESRI:102025'), or '' when unregistered
 	projection: string;
 	bbox: BBox;
+	exclude?: BBox[]; // Neighbours' land inside bbox (see "Neighbours inside a country bbox")
 	proj4: string; // Full proj4 string with geographically correct lon_0/lat_0
 	d3: D3Usage; // d3-geo config
 	supranational?: boolean; // true for entries spanning several countries (eu)
 	share: number; // Share of the country bbox covered by the intersection (0-1)
 	ratio: number; // Area ratio of reference bbox / country bbox
-	within: boolean; // Is the reference bbox entirely contained within the country bbox?
+	within: boolean; // Is the reference bbox within the country bbox, and not wholly in `exclude`?
 }
 ```
 
@@ -345,7 +347,7 @@ The algorithm implemented in `match_national_projections` compares the reference
 
 2. **`ratio`** — Area ratio: the area of the reference bbox divided by the area of the country bbox. A ratio of 1 means the areas are identical; a ratio of 3 means the reference bbox is 3 times the size of the country bbox.
 
-3. **`within`** — Containment: true if the reference bbox is entirely contained within the country bbox.
+3. **`within`** — Containment: true if the reference bbox is entirely contained within the country bbox, and does not lie wholly in the neighbours' land the country excludes (see [Neighbours inside a country bbox](#neighbours-inside-a-country-bbox)).
 
 All areas are computed in spherical coordinates (steradians) to account for the convergence of meridians.
 
@@ -360,7 +362,42 @@ A national projection is considered a match if:
 Match = ( share ≥ 0.75 AND ratio < 2 ) OR within
 ```
 
-**Closest fit wins.** When at least one country fits the reference bbox closely (criteria 1 and 2), countries matched only through `within` are dropped: a bbox of Luxembourg returns `luxembourg`, not `france`; a bbox of Estonia returns `estonia`, not `russia`. When no country fits closely (a region, an island shared by two bboxes such as Corsica), every containing country is kept. Supranational entries (`eu`, flagged `supranational: true`) are always kept.
+**Closest fit wins.** When at least one country fits the reference bbox closely (criteria 1 and 2), countries matched only through `within` are dropped: a bbox of Luxembourg returns `luxembourg`, not `france`; a bbox of Estonia returns `estonia`, not `russia`. When no country fits closely (a region, a town on a border such as Strasbourg), every containing country is kept. Supranational entries (`eu`, flagged `supranational: true`) are always kept.
+
+### Neighbours inside a country bbox
+
+A country bbox also holds land of its neighbours. Spain's rises to 43.8° N for the Cantabrian coast, so a map of Toulouse (43.5–43.8° N) lay within it and got `spain` alongside `france`. France's reached Bilbao, Barcelona, Milan, Bern and Cologne.
+
+Where this matters, an entry lists in `exclude` a few boxes inside its bbox that hold a neighbour's land and none of its own first-level regions. A reference bbox lying **wholly** in these boxes is not `within` the country. A reference bbox that reaches beyond them is still `within`: the whole country, a region, several regions, a stretch of sea. `share` and `ratio` are unchanged.
+
+| Reference bbox    | Before (0.2.0)                   | Now             |
+| ----------------- | -------------------------------- | --------------- |
+| Toulouse          | eu, france, spain                | eu, france      |
+| Bayonne, Pau      | eu, france, spain                | eu, france      |
+| Santander, Bilbao | eu, france, spain                | eu, spain       |
+| Barcelona         | eu, france, spain                | eu, spain       |
+| Lisbon, Porto     | eu, portugal, spain              | eu, portugal    |
+| Milan             | eu, france, italy                | eu, italy       |
+| Brighton          | eu, france, uk                   | eu, uk          |
+| Tangier           | eu, spain                        | eu              |
+| Nice, Corsica     | eu, france, italy                | eu, france      |
+| Zurich            | eu, france, switzerland, germany | eu, switzerland |
+| Munich            | eu, germany, austria             | eu, germany     |
+| Dublin            | eu, uk, ireland                  | eu, ireland     |
+| Belfast           | eu, uk, ireland                  | eu, uk          |
+| Stockholm         | eu, norway, sweden               | eu, sweden      |
+| Helsinki          | eu, norway, finland              | eu, finland     |
+| Ljubljana         | eu, italy, slovenia, croatia     | eu, slovenia    |
+| Dubrovnik         | eu, italy, croatia               | eu, croatia     |
+| Prague            | eu, germany, poland              | eu              |
+
+Twenty-three European entries have `exclude` boxes: `france`, `spain`, `germany`, `italy`, `switzerland`, `uk`, `ireland`, `belgium`, `netherlands`, `portugal`, `austria`, `poland`, `denmark`, `norway`, `sweden`, `finland`, `estonia`, `latvia`, `lithuania`, `slovenia`, `croatia`, `greece` and `romania` (at most 9 boxes each). The France bbox was also tightened to the mainland and Corsica (it ran to 10.4° E).
+
+The boxes stay clear of the boxes of the country's first-level regions, as served by the Khartis basemaps: French régions, Spanish comunidades autónomas, German Länder, Italian regioni, Swiss cantons, UK regions and nations, and Eurostat NUTS 2024 regions elsewhere (NUTS 1 to 3, whichever splits the country into a few regions). So a dataset of any region, or of anything inside one, still lies within its country. They also hold no land of the country itself in Natural Earth 50m, which catches small islands that the generalised region geometries drop (Læsø, the tip of Rhodes). An islet missing from both (Anholt) may still lie in a box.
+
+Some ambiguity is left where a region's own bbox covers the neighbour's town. Perpignan and Andorra lie in both Catalonia's box and Occitania's, and Hendaye in the Basque Country's. Geneva lies in the Auvergne-Rhône-Alpes box, Basel in Grand Est's and Baden-Württemberg's, Turin's western half in Provence-Alpes-Côte d'Azur's. Strasbourg, Freiburg, Saarbrücken, Salzburg, Trieste, Lugano, Derry, Badajoz, Copenhagen and Malmö (across the Øresund), Antwerp, Maastricht and Aachen are in the same case. These keep both countries, as in 0.2.0.
+
+`pnpm overlaps` prints, for every pair of catalogue entries, how much of one's land lies inside the other's boxes. It also lists the pairs that `exclude` corrects. `PROPOSE_EXCLUDE=1 pnpm overlaps` proposes `exclude` boxes from the region boxes in `src/fixtures/region_boxes.ts` (France's and Spain's were set by hand, around islets and the Pyrenees). Overlaps remain outside Europe, for example `canada` over the northern United States, and in Eastern Europe, where `russia`'s bbox covers Belarus, Ukraine and Moldova (Chișinău gets `russia`). The same method applies to them.
 
 ### Available countries
 
@@ -426,7 +463,7 @@ The Canary Islands are kept out of the `spain` bbox: including them would stretc
 
 **Italy** — the IGM "Fuso Italia" (RDN2008 / Italy zone, EPSG:7794): a single transverse Mercator zone on 12° E, scale factor 0.9985, false easting 7,000,000 m, introduced by the Istituto Geografico Militare to map the whole country without the discontinuity between UTM zones 32 and 33. The bbox covers the mainland, Sardinia, Sicily and the Pelagie Islands; San Marino, Vatican City and Malta, which fall inside it, match `italy` through `within`.
 
-**Bboxes** are land extents of the territory (Eurostat GISCO 2024), with remote islands left out where they have their own projection or would distort the box: Portugal is mainland only (the Azores and Madeira use UTM 26/28), New Zealand leaves out the Chatham and outlying islands, Taiwan leaves out Kinmen and Matsu, Hawaii covers the main islands. Denmark, Norway, Sweden and Finland are covered without Greenland, the Faroe Islands or Svalbard.
+**Bboxes** are land extents of the territory (Eurostat GISCO 2024), widened where needed to hold every first-level region as served by the Khartis basemaps (see [Neighbours inside a country bbox](#neighbours-inside-a-country-bbox)), with remote islands left out where they have their own projection or would distort the box: Portugal is mainland only (the Azores and Madeira use UTM 26/28), New Zealand leaves out the Chatham and outlying islands, Taiwan leaves out Kinmen and Matsu, Hawaii covers the main islands. Denmark, Norway, Sweden and Finland are covered without Greenland, the Faroe Islands or Svalbard.
 
 **French overseas departments** use the IGN UTM projections, as in the France composite of khartis-basemaps; Guadeloupe and Martinique share RGAF09 / UTM 20N. **Alaska** and **Hawaii** use the Albers insets of the USA composite (Alaska Albers, EPSG:3338, and ESRI:102007). The Alaska bbox crosses the antimeridian.
 
